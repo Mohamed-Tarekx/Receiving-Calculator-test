@@ -1417,6 +1417,24 @@
 
             <div id="vacuumItemsList"></div>
 
+            <div class="form-group" style="margin-top:18px;">
+                <label>➕ إضافة صنف عدد فقط (بدون وزن)</label>
+                <select id="vacuumCountSelect" onchange="addVacuumCountItem()">
+                    <option value="">-- اختر الصنف لإضافته --</option>
+                </select>
+            </div>
+
+            <div id="vacuumCountList"></div>
+
+            <div class="form-group" style="margin-top:18px;">
+                <label>🥩 إضافة قطعة كركس</label>
+                <select id="vacuumCarcassSelect" onchange="addVacuumCarcassItem()">
+                    <option value="">-- اختر القطعة لإضافتها --</option>
+                </select>
+            </div>
+
+            <div id="vacuumCarcassList"></div>
+
             <div class="results-section" id="vacuumTotalsSection" style="display: none;">
                 <h3 class="results-title">الإجمالي الكلي للشحنة:</h3>
                 <div class="info-box" style="margin-bottom: 14px; font-size: 0.85rem;">
@@ -1452,8 +1470,14 @@
                     <li>الأصناف المشمولة بخصم "التقاطيع" (2%) فقط: صرة، دوش، سن، وش فخدة، سمانة، رقبة، ضهر، فلتو، روزبيف، كولاطة، موزة، كتف، روستو، عكاوي. باقي الأصناف (كبدة، قلب، كلاوي، كرشة، لحم راس، فشة، مفاريم، ممبار) بدون خصم تقاطيع.</li>
                     <li>التقاطيع = صافي الوزن × 2% (للأصناف المشمولة فقط).</li>
                     <li>الاذن = صافي الوزن - التقاطيع (للأصناف المشمولة)، أو = صافي الوزن مباشرة (للأصناف غير المشمولة بالتقاطيع).</li>
-                    <li>الإجماليات الكلية للشحنة = مجموع كل الأصناف المضافة فعلياً.</li>
+<li>قطع الكركس (مقدم/فخد): الصافي = الوزن القائم - 0.5 كجم (خصم الشنكل)، إلا لو تم تفعيل "بدون خصم الشنكل" فلا يُخصم شيء، ولا تدخل قطع الكركس في الإجمالي الكلي.</li>
+                    <li>الإجماليات الكلية للشحنة = مجموع أصناف اللحم الـ14 المشمولة بخصم التقاطيع فقط (من صرة لحد عكاوي)، وأصناف السقط لا تدخل فيها.</li>
                 </ol>
+            </div>
+
+            <div style="margin-top:16px; display:flex; flex-direction:column; gap:10px;">
+                <button class="add-sample-btn" style="width:100%; padding:12px;" onclick="copyVacuumMessage()">📋 نسخ رسالة الوارد</button>
+                <button class="add-sample-btn" style="width:100%; padding:12px; background:#fef2f2; color:#b91c1c; border:1px solid #fca5a5;" onclick="clearVacuumSession()">🗑 مسح بيانات اللحمة الفاكيوم</button>
             </div>
         </div>
 
@@ -1481,8 +1505,14 @@
             <button id="docFullListToggleBtn" onclick="toggleDocFullList()" style="display:none; width:100%; padding:12px; margin-bottom:12px; border-radius:10px; border:1px solid #cbd5e1; background-color:#f8fafc; color:#334155; font-weight:bold; font-size:0.9rem; cursor:pointer;">📄 عرض كل أصناف الإذن بالترتيب</button>
             <div id="docFullListContainer" style="display:none;"></div>
 
-            <button id="docPendingToggleBtn" onclick="toggleDocPendingList()" style="display:none; width:100%; padding:12px; margin-bottom:16px; border-radius:10px; border:1px solid #cbd5e1; background-color:#f8fafc; color:#334155; font-weight:bold; font-size:0.9rem; cursor:pointer;">📋 عرض الأصناف الناقصة والمتجاوزة</button>
+            <button id="docPendingToggleBtn" onclick="toggleDocPendingList()" style="display:none; width:100%; padding:12px; margin-bottom:12px; border-radius:10px; border:1px solid #cbd5e1; background-color:#f8fafc; color:#334155; font-weight:bold; font-size:0.9rem; cursor:pointer;">📋 عرض الأصناف الناقصة والمتجاوزة</button>
             <div id="docPendingListContainer" style="display:none;"></div>
+
+            <button id="docHalfListToggleBtn" onclick="toggleDocHalfList()" style="display:none; width:100%; padding:12px; margin-bottom:12px; border-radius:10px; border:1px solid #cbd5e1; background-color:#f8fafc; color:#334155; font-weight:bold; font-size:0.9rem; cursor:pointer;">⏳ عرض أصناف نصف المدة</button>
+            <div id="docHalfListContainer" style="display:none;"></div>
+
+            <button id="docSettleListToggleBtn" onclick="toggleDocSettleList()" style="display:none; width:100%; padding:12px; margin-bottom:16px; border-radius:10px; border:1px solid #cbd5e1; background-color:#f8fafc; color:#334155; font-weight:bold; font-size:0.9rem; cursor:pointer;">🔧 عرض أصناف التسوية</button>
+            <div id="docSettleListContainer" style="display:none;"></div>
 
             <div class="form-group" id="docSearchGroup" style="display:none;">
                 <label>بحث بآخر أرقام من الباركود</label>
@@ -1502,8 +1532,11 @@
                         <li>رقم المستند بيتقرا تلقائياً ويظهر في شارة فوق وفي كل نتيجة. لو مقدرش يلاقيه هيطلب منك تكتبه.</li>
                         <li>اكتب آخر أرقام من الباركود (بيدور في كل الأذونات، وبينتهي بنفس الأرقام بالظبط). الكمية الفعلية المعروضة = الفعلية + البونص. الأذونات الناقصة بتظهر الأول.</li>
                         <li>"✓ استلمنا الكمية كاملة" بيعلّم الصنف مكتمل. "➕ جزئي" بيسجل كمية لقيتها دلوقتي وبتتجمع على اللي قبلها (2 + 3 = 5)، و"تعديل" بيمسح الهيستوري. لو الإجمالي عدّى الفعلية بيحذرك وبيتلوّن برتقالي.</li>
-                        <li>"عرض كل الأصناف" و"الأصناف الناقصة": بتختار الإذن الأول (وجنبه الأعداد)، وجواه بحث بالاسم حرف بحرف وزرار رجوع ثابت فوق.</li>
+                        <li>"عرض كل الأصناف" و"الأصناف الناقصة": بتختار الإذن الأول (وجنبه الأعداد)، وجواه بحث بالاسم حرف بحرف وزرار رجوع ثابت فوق. وفي وضع "عدة أذونات"، في "عرض كل الأصناف" فيه بحث بالاسم فوق كروت الأذونات بيدوّر في كل الأذونات مرة واحدة بكمياتها.</li>
                         <li>التقدم بيتحفظ تلقائياً. "✕ إلغاء الإذن" بيسألك تلغي أنهي إذن أو كل الأذونات.</li>
+                        <li>📅 الصلاحية: دوس على زر "صلاحية" في كارت الصنف واكتب تاريخ الإنتاج والانتهاء كتابةً (اختياري): اليوم وبعدين الشهر وبعدين السنة، والسنة ممكن تتكتب رقمين (23 = 2023). لو الصنف عدى نصف مدته هيتعلم "⏳ نصف المدة"، ولو منتهي هيتعلم "⛔ منتهي"، وبيتجمعوا في خانة "أصناف نصف المدة".</li>
+                        <li>🔧 التسوية: دوس على زر "تسوية" في كارت الصنف واكتب شرح التسوية (مثال: 4 على باركود و2 على باركود تاني - خطأ تحويل). الصنف المتعلم تسوية بيتحسب محسوم وبيتشال من النواقص، وبيتجمع في خانة "أصناف التسوية".</li>
+                        <li>⚠️ لو الباركود اللي كتبته موجود في أكتر من إذن، هيظهر تحذير أصفر، ولما تعلّم استلام (كامل أو جزئي) هيطلب منك تأكيد فيه اسم الصنف وكميته ورقم الإذن والباركود — وده في وضع "عدة أذونات" بس.</li>
                     </ol>
                 </details>
             </div>
@@ -2422,8 +2455,23 @@
             { name: 'ممبار', basketWeight: 1.35, bagWeight: 0.3, hasAzn: false }
         ];
 
+        // أصناف عدد فقط (بدون وزن): من شيت "توزيعة اللحمة" — شيت الأصناف، عمود "أصناف عدد فقط"
+        const VACUUM_COUNT_ITEMS_DB = ['كوارع', 'مواسير', 'مخ', 'لسان', 'طحال'];
+
+        // مفتاح حفظ بيانات اللحمة الفاكيوم على الجهاز (زي docSearchSession_v2 بتاع إذن الصرف)
+        const VACUUM_SESSION_KEY = 'vacuumSession_v1';
+
         let vacuumAddedItems = []; // { id, dbIndex }
         let vacuumItemCounter = 0;
+        let vacuumCountItems = []; // { id, dbIndex, count }
+        let vacuumCountCounter = 0;
+        // قطع الكركس: نوعان فقط (مقدم / فخد)، كل قطعة برقم لوحدها
+        const VACUUM_CARCASS_TYPES = ['مقدم', 'فخد'];
+        const VACUUM_HOOK_DEDUCTION = 0.5; // خصم الشنكل: 500 جم = 0.5 كجم لكل قطعة
+        let vacuumCarcassItems = []; // { id, type, gross, noHook }
+        let vacuumCarcassCounter = 0;
+        // أثناء استرجاع الجلسة المحفوظة لا نعيد الحفظ (قبل ما نرجّع القيم للخانات)
+        let vacuumRestoring = false;
 
         function populateVacuumItemSelect() {
             const select = document.getElementById('vacuumItemSelect');
@@ -2454,6 +2502,7 @@
             populateVacuumItemSelect();
             select.value = '';
             updateVacuumTotals();
+            saveVacuumSession();
         }
 
         function removeVacuumItem(id) {
@@ -2462,6 +2511,7 @@
             if (card) card.remove();
             populateVacuumItemSelect();
             updateVacuumTotals();
+            saveVacuumSession();
         }
 
         function buildVacuumItemCardHtml(entry) {
@@ -2550,6 +2600,7 @@
             if (isNaN(gross) || gross <= 0) {
                 resultGrid.style.display = 'none';
                 if (updateTotals) updateVacuumTotals();
+                saveVacuumSession();
                 return;
             }
 
@@ -2575,6 +2626,7 @@
             resultGrid.style.display = 'grid';
 
             if (updateTotals) updateVacuumTotals();
+            saveVacuumSession();
         }
 
         function updateVacuumTotals() {
@@ -2655,7 +2707,8 @@
                         <li>الأصناف المشمولة بخصم "التقاطيع" (2%) فقط: صرة، دوش، سن، وش فخدة، سمانة، رقبة، ضهر، فلتو، روزبيف، كولاطة، موزة، كتف، روستو، عكاوي. باقي الأصناف بدون خصم تقاطيع.</li>
                         <li>التقاطيع = صافي الوزن × 2% (للأصناف المشمولة فقط).</li>
                         <li>الاذن = صافي الوزن - التقاطيع (للأصناف المشمولة)، أو = صافي الوزن مباشرة (للأصناف غير المشمولة بالتقاطيع).</li>
-                        <li>الإجماليات الكلية للشحنة = مجموع كل الأصناف المضافة فعلياً.</li>
+<li>قطع الكركس (مقدم/فخد): الصافي = الوزن القائم - 0.5 كجم (خصم الشنكل)، إلا لو تم تفعيل "بدون خصم الشنكل" فلا يُخصم شيء، ولا تدخل قطع الكركس في الإجمالي الكلي.</li>
+                        <li>الإجماليات الكلية للشحنة = مجموع أصناف اللحم الـ14 المشمولة بخصم التقاطيع فقط (من صرة لحد عكاوي)، وأصناف السقط لا تدخل فيها.</li>
                     </ol>
                 `;
                 return;
@@ -2680,7 +2733,516 @@
             box.innerHTML = html;
         }
 
-        window.addEventListener('DOMContentLoaded', populateVacuumItemSelect);
+        // --- حفظ بيانات اللحمة الفاكيوم على الجهاز (localStorage) ---
+        // البيانات بتفضل محفوظة لحد ما المستخدم يمسحها بنفسه من زرار المسح.
+        // مفيش أي مسح تلقائي عند الرجوع للرئيسية أو إغلاق الصفحة أو إعادة التحميل.
+        function saveVacuumSession() {
+            if (vacuumRestoring) return;
+            try {
+                const items = vacuumAddedItems.map(entry => {
+                    const b = document.getElementById(entry.id + '_baskets');
+                    const g = document.getElementById(entry.id + '_bags');
+                    const gr = document.getElementById(entry.id + '_gross');
+                    const nv = document.getElementById(entry.id + '_noVacuum');
+                    return {
+                        dbIndex: entry.dbIndex,
+                        baskets: b ? b.value : '',
+                        bags: g ? g.value : '',
+                        gross: gr ? gr.value : '',
+                        noVacuum: nv ? !!nv.checked : false
+                    };
+                });
+                const counts = vacuumCountItems.map(entry => {
+                    const inp = document.getElementById(entry.id + '_count');
+                    return { dbIndex: entry.dbIndex, count: inp ? inp.value : (entry.count !== undefined && entry.count !== null ? entry.count : '') };
+                });
+                const carcass = vacuumCarcassItems.map(entry => {
+                    const gr = document.getElementById(entry.id + '_gross');
+                    const nh = document.getElementById(entry.id + '_noHook');
+                    return {
+                        type: entry.type,
+                        gross: gr ? gr.value : (entry.gross !== undefined && entry.gross !== null ? entry.gross : ''),
+                        noHook: nh ? !!nh.checked : !!entry.noHook
+                    };
+                });
+                localStorage.setItem(VACUUM_SESSION_KEY, JSON.stringify({ items: items, counts: counts, carcass: carcass }));
+            } catch (err) {
+                console.error('تعذر حفظ بيانات اللحمة الفاكيوم', err);
+            }
+        }
+
+        function loadVacuumSession() {
+            try {
+                const raw = localStorage.getItem(VACUUM_SESSION_KEY);
+                if (!raw) return false;
+                const p = JSON.parse(raw);
+                if (!p || (!Array.isArray(p.items) && !Array.isArray(p.counts) && !Array.isArray(p.carcass))) return false;
+                vacuumRestoring = true;
+                // إعادة بناء الأصناف الموزونة بالقيم المحفوظة
+                (p.items || []).forEach(saved => {
+                    if (typeof saved.dbIndex !== 'number' || !VACUUM_ITEMS_DB[saved.dbIndex]) return;
+                    const id = 'vacItem' + (vacuumItemCounter++);
+                    vacuumAddedItems.push({ id: id, dbIndex: saved.dbIndex, _saved: saved });
+                });
+                // إعادة بناء أصناف العدد فقط
+                (p.counts || []).forEach(saved => {
+                    if (typeof saved.dbIndex !== 'number' || !VACUUM_COUNT_ITEMS_DB[saved.dbIndex]) return;
+                    // مقدم/فخد الكركس اتنقلوا من العدديات لقسم الكركس — تجاهل أي عدد محفوظ ليهم
+                    if (saved.dbIndex === 5 || saved.dbIndex === 6) return;
+                    const id = 'vacCount' + (vacuumCountCounter++);
+                    vacuumCountItems.push({ id: id, dbIndex: saved.dbIndex, count: saved.count });
+                });
+                // إعادة بناء قطع الكركس المحفوظة
+                (p.carcass || []).forEach(saved => {
+                    if (saved.type !== 'مقدم' && saved.type !== 'فخد') return;
+                    const id = 'vacCarcass' + (vacuumCarcassCounter++);
+                    vacuumCarcassItems.push({ id: id, type: saved.type, gross: saved.gross, noHook: !!saved.noHook });
+                });
+                if (vacuumAddedItems.length === 0 && vacuumCountItems.length === 0 && vacuumCarcassItems.length === 0) {
+                    vacuumRestoring = false;
+                    return false;
+                }
+                renderVacuumItems();
+                renderVacuumCountItems();
+                renderVacuumCarcassItems();
+                // استرجاع قيم خانات الكركس (صريحة، مش اعتماداً على value في الـ HTML بس)
+                vacuumCarcassItems.forEach(entry => {
+                    const gr = document.getElementById(entry.id + '_gross');
+                    const nh = document.getElementById(entry.id + '_noHook');
+                    if (gr && entry.gross !== undefined && entry.gross !== null) gr.value = entry.gross;
+                    if (nh) nh.checked = !!entry.noHook;
+                    calculateVacuumCarcassItem(entry.id, false);
+                });
+                // استرجاع قيم خانات العدد (صريحة، مش اعتماداً على value في الـ HTML بس)
+                vacuumCountItems.forEach(entry => {
+                    const inp = document.getElementById(entry.id + '_count');
+                    if (inp && entry.count !== undefined && entry.count !== null) inp.value = entry.count;
+                });
+                // استرجاع قيم الخانات الموزونة وإعادة الحساب
+                vacuumAddedItems.forEach(entry => {
+                    const s = entry._saved || {};
+                    const b = document.getElementById(entry.id + '_baskets');
+                    const g = document.getElementById(entry.id + '_bags');
+                    const gr = document.getElementById(entry.id + '_gross');
+                    const nv = document.getElementById(entry.id + '_noVacuum');
+                    if (b) b.value = (s.baskets !== undefined && s.baskets !== null) ? s.baskets : '';
+                    if (g) g.value = (s.bags !== undefined && s.bags !== null) ? s.bags : '';
+                    if (gr) gr.value = (s.gross !== undefined && s.gross !== null) ? s.gross : '';
+                    if (nv) nv.checked = !!s.noVacuum;
+                    delete entry._saved;
+                    calculateVacuumItem(entry.id, false);
+                });
+                updateVacuumTotals();
+                populateVacuumItemSelect();
+                populateVacuumCountSelect();
+                populateVacuumCarcassSelect();
+                vacuumRestoring = false;
+                saveVacuumSession();
+                return true;
+            } catch (err) {
+                console.error('تعذر استرجاع بيانات اللحمة الفاكيوم المحفوظة', err);
+                vacuumRestoring = false;
+                return false;
+            }
+        }
+
+        // مسح بيانات اللحمة الفاكيوم — فقط لما المستخدم يدوس الزرار ويأكد
+        function clearVacuumSession() {
+            if (!window.confirm('هل أنت متأكد أنك عايز تمسح كل بيانات اللحمة الفاكيوم المحفوظة على الجهاز؟ هيتمسح كل الأصناف والأوزان والعدديات والكركس ومينفعش ترجعها تاني.')) return;
+            try {
+                localStorage.removeItem(VACUUM_SESSION_KEY);
+            } catch (err) {
+                console.error('تعذر مسح بيانات اللحمة الفاكيوم', err);
+            }
+            vacuumAddedItems = [];
+            vacuumCountItems = [];
+            vacuumCarcassItems = [];
+            const list = document.getElementById('vacuumItemsList');
+            if (list) list.innerHTML = '';
+            const clist = document.getElementById('vacuumCountList');
+            if (clist) clist.innerHTML = '';
+            const carcassList = document.getElementById('vacuumCarcassList');
+            if (carcassList) carcassList.innerHTML = '';
+            populateVacuumItemSelect();
+            populateVacuumCountSelect();
+            populateVacuumCarcassSelect();
+            updateVacuumTotals();
+            showNotification('تم مسح بيانات اللحمة الفاكيوم');
+        }
+
+        // --- أصناف العدد فقط (بدون وزن) ---
+        function populateVacuumCountSelect() {
+            const select = document.getElementById('vacuumCountSelect');
+            if (!select) return;
+            select.innerHTML = '<option value="">-- اختر الصنف لإضافته --</option>';
+            VACUUM_COUNT_ITEMS_DB.forEach((name, idx) => {
+                const alreadyAdded = vacuumCountItems.some(a => a.dbIndex === idx);
+                if (alreadyAdded) return;
+                const opt = document.createElement('option');
+                opt.value = idx;
+                opt.innerText = name;
+                select.appendChild(opt);
+            });
+        }
+
+        function buildVacuumCountCardHtml(entry) {
+            const name = VACUUM_COUNT_ITEMS_DB[entry.dbIndex];
+            const val = (entry.count !== undefined && entry.count !== null) ? entry.count : '';
+            return `
+                <div class="vac-item-card" id="${entry.id}_card">
+                    <div class="vac-item-header">
+                        <span class="vac-item-name">${name}</span>
+                        <button class="vac-remove-btn" onclick="removeVacuumCountItem('${entry.id}')">🗑 إزالة</button>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size:0.85rem;">العدد</label>
+                        <input type="number" id="${entry.id}_count" min="0" max="9999" step="1" inputmode="numeric" value="${val}" placeholder="مثال: 25" oninput="onVacuumCountInput('${entry.id}')">
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderVacuumCountItems() {
+            const list = document.getElementById('vacuumCountList');
+            if (!list) return;
+            let html = '';
+            vacuumCountItems.forEach(entry => {
+                html += buildVacuumCountCardHtml(entry);
+            });
+            list.innerHTML = html;
+            populateVacuumCountSelect();
+        }
+
+        function addVacuumCountItem() {
+            const select = document.getElementById('vacuumCountSelect');
+            if (!select) return;
+            const dbIndex = parseInt(select.value);
+            if (isNaN(dbIndex) || !VACUUM_COUNT_ITEMS_DB[dbIndex]) return;
+            const id = 'vacCount' + (vacuumCountCounter++);
+            vacuumCountItems.push({ id: id, dbIndex: dbIndex, count: '' });
+
+            const list = document.getElementById('vacuumCountList');
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = buildVacuumCountCardHtml({ id: id, dbIndex: dbIndex, count: '' });
+            if (list) list.appendChild(wrapper.firstElementChild);
+
+            populateVacuumCountSelect();
+            select.value = '';
+            saveVacuumSession();
+        }
+
+        function removeVacuumCountItem(id) {
+            vacuumCountItems = vacuumCountItems.filter(a => a.id !== id);
+            const card = document.getElementById(id + '_card');
+            if (card) card.remove();
+            populateVacuumCountSelect();
+            saveVacuumSession();
+        }
+
+        function onVacuumCountInput(id) {
+            const entry = vacuumCountItems.find(a => a.id === id);
+            const input = document.getElementById(id + '_count');
+            if (!entry || !input) return;
+            if (input.value === '' || input.value === null) {
+                entry.count = '';
+                saveVacuumSession();
+                return;
+            }
+            let v = parseInt(input.value, 10);
+            if (isNaN(v) || v < 0) v = 0;
+            if (v > 9999) v = 9999;
+            input.value = String(v);
+            entry.count = v;
+            saveVacuumSession();
+        }
+
+        // --- قطع الكركس (مقدم / فخد) ---
+        // كل قطعة برقم لوحدها (مقدم 1، مقدم 2، ... / فخد 1، فخد 2، ...).
+        // الصافي = الوزن القائم - 0.5 كجم (خصم الشنكل)، إلا لو تم تفعيل "بدون خصم الشنكل".
+        // قطع الكركس لا تدخل في أي إجمالي وزن (ولا في إجمالي الـ14).
+        function vacuumCarcassNumber(entry) {
+            let n = 0;
+            for (const e of vacuumCarcassItems) {
+                if (e.type === entry.type) n++;
+                if (e === entry) return n;
+            }
+            return n;
+        }
+
+        function populateVacuumCarcassSelect() {
+            const select = document.getElementById('vacuumCarcassSelect');
+            if (!select) return;
+            select.innerHTML = '<option value="">-- اختر القطعة لإضافتها --</option>';
+            VACUUM_CARCASS_TYPES.forEach(type => {
+                const opt = document.createElement('option');
+                opt.value = type;
+                opt.innerText = type + ' كركس';
+                select.appendChild(opt);
+            });
+        }
+
+        function buildVacuumCarcassCardHtml(entry) {
+            const num = vacuumCarcassNumber(entry);
+            const title = entry.type + ' ' + num;
+            const grossVal = (entry.gross !== undefined && entry.gross !== null) ? entry.gross : '';
+            const noHookChecked = entry.noHook ? ' checked' : '';
+            return `
+                <div class="vac-item-card" id="${entry.id}_card">
+                    <div class="vac-item-header">
+                        <span class="vac-item-name">${title}</span>
+                        <button class="vac-remove-btn" onclick="removeVacuumCarcassItem('${entry.id}')">🗑 إزالة</button>
+                    </div>
+                    <div class="vac-toggle-row">
+                        <span class="vac-toggle-label">بدون خصم الشنكل (500 جم)</span>
+                        <label class="vac-switch">
+                            <input type="checkbox" id="${entry.id}_noHook"${noHookChecked} onchange="onVacuumCarcassToggle('${entry.id}')">
+                            <span class="vac-switch-slider"></span>
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size:0.85rem;">الوزن القائم على الميزان (كجم)</label>
+                        <input type="number" id="${entry.id}_gross" value="${grossVal}" placeholder="مثال: 13" oninput="onVacuumCarcassInput('${entry.id}')">
+                    </div>
+                    <div class="vac-item-result" id="${entry.id}_resultGrid" style="display:none;">
+                        <div class="result-box green" style="margin-bottom:0;">
+                            <div class="result-box-label">الصافي (بعد خصم الشنكل)</div>
+                            <div class="result-box-value" id="${entry.id}_net" style="font-size:1.1rem;">0.000 كجم</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderVacuumCarcassItems() {
+            const list = document.getElementById('vacuumCarcassList');
+            if (!list) return;
+            let html = '';
+            vacuumCarcassItems.forEach(entry => {
+                html += buildVacuumCarcassCardHtml(entry);
+            });
+            list.innerHTML = html;
+            vacuumCarcassItems.forEach(entry => calculateVacuumCarcassItem(entry.id, false));
+            populateVacuumCarcassSelect();
+        }
+
+        function addVacuumCarcassItem() {
+            const select = document.getElementById('vacuumCarcassSelect');
+            if (!select) return;
+            const type = select.value;
+            if (type !== 'مقدم' && type !== 'فخد') return;
+            const id = 'vacCarcass' + (vacuumCarcassCounter++);
+            vacuumCarcassItems.push({ id: id, type: type, gross: '', noHook: false });
+            renderVacuumCarcassItems();
+            select.value = '';
+            saveVacuumSession();
+        }
+
+        function removeVacuumCarcassItem(id) {
+            vacuumCarcassItems = vacuumCarcassItems.filter(a => a.id !== id);
+            renderVacuumCarcassItems();
+            saveVacuumSession();
+        }
+
+        // حساب صافي قطعة كركس واحدة وعرضه على الكارت (من غير أي تأثير على الإجماليات)
+        function calculateVacuumCarcassItem(id, doSave = true) {
+            const entry = vacuumCarcassItems.find(a => a.id === id);
+            if (!entry) return;
+            const grossInput = document.getElementById(id + '_gross');
+            const noHookInput = document.getElementById(id + '_noHook');
+            const resultGrid = document.getElementById(id + '_resultGrid');
+            const netEl = document.getElementById(id + '_net');
+            if (!grossInput) return;
+            const gross = parseFloat(grossInput.value);
+            const noHook = noHookInput ? noHookInput.checked : false;
+            entry.gross = grossInput.value;
+            entry.noHook = noHook;
+            if (isNaN(gross) || gross <= 0) {
+                if (resultGrid) resultGrid.style.display = 'none';
+                if (doSave) saveVacuumSession();
+                return;
+            }
+            const net = Math.max(0, gross - (noHook ? 0 : VACUUM_HOOK_DEDUCTION));
+            if (netEl) netEl.innerText = net.toFixed(3) + ' كجم';
+            if (resultGrid) resultGrid.style.display = 'grid';
+            if (doSave) saveVacuumSession();
+        }
+
+        function onVacuumCarcassInput(id) {
+            calculateVacuumCarcassItem(id);
+        }
+
+        function onVacuumCarcassToggle(id) {
+            calculateVacuumCarcassItem(id);
+        }
+
+        // صافي قطعة كركس للرسالة (نفس معادلة الكارت)، أو null لو مفيش وزن قائم صحيح أكبر من صفر
+        function getVacuumCarcassNetForMessage(entry) {
+            const grossInput = document.getElementById(entry.id + '_gross');
+            const noHookInput = document.getElementById(entry.id + '_noHook');
+            if (!grossInput) return null;
+            const gross = parseFloat(grossInput.value);
+            const noHook = noHookInput ? noHookInput.checked : false;
+            if (isNaN(gross) || gross <= 0) return null;
+            return Math.max(0, gross - (noHook ? 0 : VACUUM_HOOK_DEDUCTION));
+        }
+
+        // --- رسالة الوارد (نسخ) ---
+        // الوزن اللي بيتكتب جنب كل صنف هو صافي الوزن (مش الإذن).
+        // الأرقام بتتكتب لحد 3 علامات عشرية مع حذف الأصفار الزيادة (مثال: 144، 95.55، 3.645).
+        function formatVacuumMsgNumber(value) {
+            return String(parseFloat(value.toFixed(3)));
+        }
+
+        // صافي وزن صنف موزون من الخانات الحالية (نفس معادلة calculateVacuumItem)،
+        // أو null لو مفيش وزن قائم صحيح أكبر من صفر
+        function getVacuumNetForMessage(entry) {
+            const item = VACUUM_ITEMS_DB[entry.dbIndex];
+            const basketsInput = document.getElementById(entry.id + '_baskets');
+            const bagsInput = document.getElementById(entry.id + '_bags');
+            const grossInput = document.getElementById(entry.id + '_gross');
+            const noVacuumInput = document.getElementById(entry.id + '_noVacuum');
+            if (!grossInput) return null;
+            const baskets = parseFloat(basketsInput.value) || 0;
+            const bags = parseFloat(bagsInput.value) || 0;
+            const gross = parseFloat(grossInput.value);
+            const noVacuum = noVacuumInput ? noVacuumInput.checked : false;
+            if (isNaN(gross) || gross <= 0) return null;
+            const tare = (item.basketWeight * baskets) + (noVacuum ? 0 : (item.bagWeight * bags));
+            return gross - tare;
+        }
+
+        function buildVacuumMessage() {
+            const firstLines = [];   // أصناف اللحم الـ14 (hasAzn)
+            const otherLines = [];   // باقي الأصناف الموزونة (السقط)
+            const carcassLines = []; // الكركس (مقدم / فخد) — لوحده بعد السقط
+            const countLines = [];   // أصناف العدد فقط
+            let total14Net = 0;
+            let has14 = false;
+
+            const sortedWeight = vacuumAddedItems.slice().sort((a, b) => a.dbIndex - b.dbIndex);
+            sortedWeight.forEach(entry => {
+                const item = VACUUM_ITEMS_DB[entry.dbIndex];
+                const net = getVacuumNetForMessage(entry);
+                if (net === null) return; // الصنف اللي متكتبش وزنه مبيظهرش
+                const line = item.name + ' / ' + formatVacuumMsgNumber(net);
+                if (item.hasAzn) {
+                    firstLines.push(line);
+                    total14Net += net;
+                    has14 = true;
+                } else {
+                    otherLines.push(line);
+                }
+            });
+
+            // الكركس: مجموعة المقدم الأول (بالترتيب) وبعدها إجماليها، ثم مجموعة الفخد وبعدها إجماليها
+            VACUUM_CARCASS_TYPES.forEach(type => {
+                const group = vacuumCarcassItems.filter(e => e.type === type);
+                if (group.length === 0) return;
+                let groupTotal = 0;
+                let groupCount = 0;
+                const groupLines = [];
+                group.forEach(entry => {
+                    const net = getVacuumCarcassNetForMessage(entry);
+                    if (net === null) return; // القطعة اللي متكتبش وزنها مبتظهرش
+                    groupCount++;
+                    groupTotal += net;
+                    groupLines.push(type + ' ' + vacuumCarcassNumber(entry) + ' / ' + formatVacuumMsgNumber(net));
+                });
+                if (groupCount === 0) return;
+                carcassLines.push.apply(carcassLines, groupLines);
+                carcassLines.push('اجمالي / ' + formatVacuumMsgNumber(groupTotal));
+            });
+
+            const sortedCounts = vacuumCountItems.slice().sort((a, b) => a.dbIndex - b.dbIndex);
+            sortedCounts.forEach(entry => {
+                const input = document.getElementById(entry.id + '_count');
+                const raw = input ? input.value : entry.count;
+                const count = parseInt(raw, 10);
+                if (isNaN(count) || count <= 0) return; // الصنف اللي متكتبش عدده مبيظهرش
+                countLines.push(VACUUM_COUNT_ITEMS_DB[entry.dbIndex] + ' / ' + count);
+            });
+
+            if (firstLines.length === 0 && otherLines.length === 0 && carcassLines.length === 0 && countLines.length === 0) return null;
+
+            const lines = [];
+            lines.push('وارد السلخانة فرع ');
+            // بقري: الـ14 صنف بس، والعنوان بيظهر بس لو فيه صنف واحد على الأقل منهم مدخول
+            if (firstLines.length > 0) {
+                lines.push('بقري:');
+                lines.push.apply(lines, firstLines);
+                // سطر الإجمالي بيظهر بس لو فيه صنف واحد على الأقل من الـ14 مدخول
+                if (has14) {
+                    lines.push('__________________');
+                    lines.push('     ( إجمالي / ' + formatVacuumMsgNumber(total14Net) + ' )');
+                }
+            }
+            // السقط: باقي الأصناف الموزونة (السقط) وبعدها أصناف العدد — العنوان بيظهر بس لو فيه حاجة منهم مدخولة
+            const hasSaqt = otherLines.length > 0 || countLines.length > 0;
+            if (hasSaqt) {
+                lines.push('السقط:');
+                lines.push.apply(lines, otherLines);
+                lines.push.apply(lines, countLines);
+            }
+            // الكركس: بعد السقط (ولو مفيش سقط بييجي بعد إجمالي البقري على طول)، بفاصل قبله وفاصل بعده
+            if (carcassLines.length > 0) {
+                lines.push('--------------------------');
+                lines.push('الكركس:');
+                lines.push.apply(lines, carcassLines);
+            }
+            lines.push('--------------------------');
+            lines.push('سبات');
+            lines.push('وارد:');
+            lines.push('احمر / ');
+            lines.push('ازرق / ');
+            lines.push('اخضر / ');
+            lines.push('');
+            lines.push('صادر/ ');
+            lines.push('احمر / ');
+            lines.push('ازرق / ');
+            lines.push('اخضر / ');
+            lines.push('------');
+            return lines.join('\n');
+        }
+
+        async function copyVacuumMessage() {
+            const msg = buildVacuumMessage();
+            if (!msg) {
+                showNotification('لا توجد أصناف مدخلة بعد');
+                return;
+            }
+            let copied = false;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(msg);
+                    copied = true;
+                }
+            } catch (err) {
+                copied = false;
+            }
+            if (!copied) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = msg;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    copied = true;
+                } catch (err2) {
+                    console.error('تعذر نسخ رسالة الوارد', err2);
+                }
+            }
+            showNotification(copied ? 'تم نسخ الرسالة' : 'تعذر النسخ، انسخ الرسالة يدوياً');
+        }
+
+        window.addEventListener('DOMContentLoaded', function() {
+            populateVacuumItemSelect();
+            populateVacuumCountSelect();
+            populateVacuumCarcassSelect();
+            loadVacuumSession();
+        });
 
         // --- DOCUMENT SEARCH MODULE (بحث في إذن الصرف) - يدعم إذن واحد أو عدة أذونات ---
         // كل إذن = { id, docNo, docDate, fileName, items:[{mNumber,barcode,itemName,actualQty}], progress:{[م]:{checked,partialQty,partialHistory}} }
@@ -2690,8 +3252,9 @@
         let docs = [];
         let docMode = 'single'; // 'single' | 'multi'
         // حالة شاشتين التصفح (كل الأصناف / الناقصة): ظاهرة ولا لأ، الإذن المفتوح، نص البحث بالاسم
-        const docBrowse = { full: { vis: false, docId: null, q: '' }, pending: { vis: false, docId: null, q: '' } };
+        const docBrowse = { full: { vis: false, docId: null, q: '', xq: '' }, pending: { vis: false, docId: null, q: '' }, half: { vis: false, docId: null, q: '' }, settlement: { vis: false, docId: null, q: '' } };
         const docOpenPartial = new Set(); // مفاتيح الأصناف اللي خانة الجزئي مفتوحة فيها
+        const docOpenExpiry = new Set(); // مفاتيح الأصناف اللي قسم الصلاحية مفتوح فيها (في الذاكرة بس)
 
         function newDocId() { return 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
         function escHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -2700,8 +3263,14 @@
         }
         function getDocById(id) { return docs.find(d => d.id === id); }
         function getProgress(doc, m) {
-            if (!doc.progress[m]) doc.progress[m] = { checked: false, partialQty: 0, partialHistory: [] };
-            return doc.progress[m];
+            if (!doc.progress[m]) doc.progress[m] = { checked: false, partialQty: 0, partialHistory: [], productionDate: '', expiryDate: '', settlement: false, settlementNote: '' };
+            const p = doc.progress[m];
+            // جلسات قديمة محفوظة من غير الحقول الجديدة: نكمّلها بقيم افتراضية
+            if (p.productionDate === undefined) p.productionDate = '';
+            if (p.expiryDate === undefined) p.expiryDate = '';
+            if (p.settlement === undefined) p.settlement = false;
+            if (p.settlementNote === undefined) p.settlementNote = '';
+            return p;
         }
         function docBadgeHtml(doc) {
             return `<span style="display:inline-block; background:var(--dark-header); color:#fff; border-radius:20px; padding:3px 10px; font-size:0.8rem; font-weight:800;">📄 إذن رقم ${escHtml(doc.docNo || 'غير محدد')}</span>`;
@@ -2747,6 +3316,7 @@
         // حالة الصنف: هل لسه مطلوب استلامه؟ (مش متعلّم عليه ولا كميته الجزئية وصلت للفعلية)
         function isItemOpen(doc, it) {
             const p = getProgress(doc, it.mNumber);
+            if (p.settlement) return false;
             if (p.checked) return false;
             const a = parseFloat(it.actualQty);
             if (!isNaN(a) && p.partialQty >= a) return false;
@@ -2754,9 +3324,283 @@
         }
         function getItemReceived(doc, it) {
             const p = getProgress(doc, it.mNumber);
+            if (p.settlement) return 0;
             const a = parseFloat(it.actualQty);
             if (p.checked && !isNaN(a)) return a;
             return p.partialQty || 0;
+        }
+
+        // --- الصلاحية: تواريخ إنتاج/انتهاء اختيارية لكل صنف + علامة نصف المدة ---
+        // التواريخ بتتخزن نصوص 'YYYY-MM-DD' (من input type=date) وبتتحسب تواريخ محلية عند منتصف الليل
+        function parseLocalDate(s) {
+            if (!s) return null;
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s).trim());
+            if (!m) return null;
+            const d = new Date(+m[1], +m[2] - 1, +m[3]);
+            return isNaN(d.getTime()) ? null : d;
+        }
+        // kind: 'none' | 'production-only' | 'expiry-only' | 'ok' | 'half' | 'expired'
+        // نصف المدة = النهاردة بعد نقطة المنتصف بين الإنتاج والانتهاء. `today` للاختبار بس (افتراضي: النهاردة)
+        function getDocExpiryInfo(prog, today) {
+            const prod = parseLocalDate(prog.productionDate);
+            const exp = parseLocalDate(prog.expiryDate);
+            const t = (today instanceof Date) ? today : new Date();
+            const now = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+            const dayMs = 24 * 60 * 60 * 1000;
+            if (!exp) return { kind: prod ? 'production-only' : 'none', remainingDays: null };
+            const remainingDays = Math.round((exp.getTime() - now.getTime()) / dayMs);
+            if (now.getTime() > exp.getTime()) return { kind: 'expired', remainingDays };
+            if (prod) {
+                const mid = new Date(prod.getTime() + Math.floor((exp.getTime() - prod.getTime()) / 2));
+                if (now.getTime() > mid.getTime()) return { kind: 'half', remainingDays };
+                return { kind: 'ok', remainingDays };
+            }
+            return { kind: 'expiry-only', remainingDays };
+        }
+        function getDocExpiryBadgeHtml(prog) {
+            const info = getDocExpiryInfo(prog);
+            if (info.kind === 'expired') return `<div style="font-size:0.8rem; margin-top:6px;"><span style="font-weight:800; padding:4px 10px; border-radius:20px; background:#fef2f2; color:#b91c1c;">⛔ منتهي</span> <span style="color:#b91c1c;">منتهي من ${-info.remainingDays} يوم</span></div>`;
+            if (info.kind === 'half') return `<div style="font-size:0.8rem; margin-top:6px;"><span style="font-weight:800; padding:4px 10px; border-radius:20px; background:#fffbeb; color:#b45309;">⏳ نصف المدة</span> <span style="color:#92400e;">متبقي ${info.remainingDays} يوم</span></div>`;
+            if (info.kind === 'expiry-only') return `<div style="font-size:0.8rem; color:#0369a1; margin-top:6px;">متبقي ${info.remainingDays} يوم على الانتهاء</div>`;
+            return '';
+        }
+        function getDocHalfCounts(doc) {
+            let half = 0, expired = 0;
+            doc.items.forEach(it => {
+                const k = getDocExpiryInfo(getProgress(doc, it.mNumber)).kind;
+                if (k === 'half') half++; else if (k === 'expired') expired++;
+            });
+            return { half, expired };
+        }
+        function getDocSettlementCount(doc) {
+            let n = 0;
+            doc.items.forEach(it => { if (getProgress(doc, it.mNumber).settlement) n++; });
+            return n;
+        }
+
+        // --- الباركود المكرر: تحذير + تأكيد في وضع "عدة أذونات" بس ---
+        // الفلتر بالإذن مرفوض من المستخدم: الاستلام من أذونات مجمعة ميزة، والشخص مش عارف الصنف تبع أنهي إذن
+        function isMultiDocMode() { return docMode === 'multi' && docs.length > 1; }
+        // عدد الأصناف في أذونات تانية بنفس الباركود الكامل، أو (من نتايج البحث ctx='s') اللي باركودها بينتهي بالأرقام المبحوث عنها دلوقتي
+        function getDocDuplicateInfo(docId, barcode, ctx) {
+            let count = 0;
+            const otherDocs = new Set();
+            let digits = '';
+            if (ctx === 's') {
+                const inp = document.getElementById('docSearchInput');
+                if (inp) digits = toEnglishDigits(inp.value).replace(/\D/g, '');
+            }
+            docs.forEach(d => {
+                if (d.id === docId) return;
+                d.items.forEach(it => {
+                    const match = digits ? it.barcode.endsWith(digits) : it.barcode === barcode;
+                    if (match) { count++; otherDocs.add(d.id); }
+                });
+            });
+            return { count, docs: otherDocs.size };
+        }
+        // بيرجع true لو مفيش تكرار أو المستخدم أكّد؛ false لو لغى (مفيش أي تغيير في الحالة)
+        function confirmDocDuplicate(doc, it, ctx, actionLabel) {
+            if (!isMultiDocMode()) return true;
+            const dup = getDocDuplicateInfo(doc.id, it.barcode, ctx);
+            if (dup.count === 0) return true;
+            const qty = (it.actualQty === '' || it.actualQty === undefined || it.actualQty === null) ? '-' : it.actualQty;
+            return window.confirm(`الصنف ده موجود في أكتر من إذن.\nهتعلّم ${actionLabel}: ${it.itemName || '(بدون اسم)'} — الكمية: ${qty} — إذن رقم: ${doc.docNo || 'غير محدد'} — باركود: ${it.barcode}؟`);
+        }
+
+        // --- فتح/قفل قسم الصلاحية + التسوية (حالة الفتح في الذاكرة بس، زي خانة الجزئي) ---
+        function scrollDocCardIntoView(key) {
+            setTimeout(() => {
+                const el = document.getElementById('docItemBox_' + key) || document.getElementById('docCompactCard_' + key);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 60);
+        }
+        function toggleDocExpiryBox(key) {
+            if (docOpenExpiry.has(key)) docOpenExpiry.delete(key); else docOpenExpiry.add(key);
+            renderDocAll();
+            if (docOpenExpiry.has(key)) scrollDocCardIntoView(key); // مرة واحدة بس عند الفتح، مش مع كل إعادة رسم
+        }
+        // --- كتابة التاريخ باليد (يوم / شهر / سنة) زي قسم صلاحية المنتجات ---
+        // قاعدة السنة (طلب المستخدم صراحة): مفيش أي إكمال تلقائي للسنة وهي بتتكتب، لأن
+        // "2023" بتبدأ بـ "20" ومينفعش تتقرا 2020. التوسيع لرقمين بيحصل بس عند مغادرة
+        // الخانة (blur) ولو السنة رقمين بالظبط: 23 ← 2023 ، 20 ← 2020. 4 أرقام زي ما هي.
+        function expandDocYear(yStr) {
+            const y = String(yStr == null ? '' : yStr).replace(/\D/g, '');
+            if (/^\d{2}$/.test(y)) return 2000 + parseInt(y, 10);
+            if (/^\d{4}$/.test(y)) return parseInt(y, 10);
+            return null;
+        }
+        // بيرجع {ok:true, dateStr:'YYYY-MM-DD'} أو {ok:false, incomplete:true} (ناقص — مش غلط،
+        // بيتساب زي ما هو من غير حفظ) أو {ok:false, field:'day'|'month'|'year', msg:'...'}
+        function validateDocDateParts(dStr, mStr, yStr) {
+            const d = toEnglishDigits(dStr == null ? '' : dStr).replace(/\D/g, '');
+            const mo = toEnglishDigits(mStr == null ? '' : mStr).replace(/\D/g, '');
+            const yRaw = toEnglishDigits(yStr == null ? '' : yStr).replace(/\D/g, '');
+            if (d === '' && mo === '' && yRaw === '') return { ok: false, empty: true };
+            if (d === '' || mo === '' || yRaw === '') return { ok: false, incomplete: true };
+            if (yRaw.length === 1) return { ok: false, incomplete: true }; // سنة برقم واحد: لسه مخلصش
+            const year = expandDocYear(yRaw);
+            if (year === null) return { ok: false, field: 'year', msg: 'السنة لازم تتكتب رقمين (23 = 2023) أو 4 أرقام.' };
+            const month = parseInt(mo, 10);
+            const day = parseInt(d, 10);
+            if (month < 1 || month > 12) return { ok: false, field: 'month', msg: 'الشهر لازم يكون من 1 لـ 12.' };
+            if (day < 1 || day > 31) return { ok: false, field: 'day', msg: 'اليوم لازم يكون من 1 لـ 31.' };
+            if (year < 2000 || year > 2099) return { ok: false, field: 'year', msg: 'السنة لازم تكون بين 2000 و 2099.' };
+            const dt = new Date(year, month - 1, day);
+            if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) {
+                return { ok: false, field: 'day', msg: 'التاريخ ده مش موجود (مثال: 31/02).' };
+            }
+            const pad = n => String(n).padStart(2, '0');
+            return { ok: true, dateStr: year + '-' + pad(month) + '-' + pad(day) };
+        }
+        function docDateWidgetId(which, docId, m, ctx) { return 'docDateWidget_' + which + '_' + docId + '_' + m + '_' + ctx; }
+        function splitDocDate(value) {
+            const parts = String(value || '').split('-');
+            if (parts.length !== 3) return { d: '', m: '', y: '' };
+            return { d: String(parseInt(parts[2], 10) || ''), m: String(parseInt(parts[1], 10) || ''), y: parts[0] };
+        }
+        // كتابة: قص الأرقام الزيادة، وتنقّل تلقائي يوم ← شهر ← سنة عند رقمين. السنة مفيهاش تنقّل
+        // ولا إكمال وهي بتتكتب. مفيش حفظ ولا إعادة رسم هنا عشان التركيز ميتفقدش أثناء الكتابة.
+        function onDocDateWidgetInput(docId, m, which, ctx, field, el) {
+            el.value = toEnglishDigits(el.value).replace(/\D/g, '').slice(0, field === 'year' ? 4 : 2);
+            const c = el.closest ? el.closest('.custom-date-container') : null;
+            if (c) c.style.borderColor = '';
+            if (document.activeElement === el && el.value.length === 2) {
+                const cont = document.getElementById(docDateWidgetId(which, docId, m, ctx));
+                if (!cont) return;
+                if (field === 'day') { const n = cont.querySelector('.date-month'); if (n) n.focus(); }
+                else if (field === 'month') { const n = cont.querySelector('.date-year'); if (n) n.focus(); }
+            }
+        }
+        // الحفظ بيحصل لما التركيز يسيب الويدجت كله (مش لما ينتقل بين يوم/شهر/سنة جواه)
+        function onDocDateWidgetBlur(docId, m, which, ctx) {
+            setTimeout(() => {
+                const c = document.getElementById(docDateWidgetId(which, docId, m, ctx));
+                const ae = document.activeElement;
+                if (c && ae && c.contains(ae)) return; // التركيز لسه جوه الويدجت
+                saveDocDateFromWidget(docId, m, which, ctx);
+            }, 0);
+        }
+        let docDateRenderTimer = null;
+        // بيقرا التلات خانات ويحفظ لو التاريخ مكتمل وصحيح. بيرجع 'saved' | 'cleared' | 'same' |
+        // 'incomplete' | 'invalid' | 'order' | 'no-container'. التاريخ المحفوظ قبل كده مبيتمسحش
+        // أبداً بإدخال ناقص أو غلط — بيفضل زي ما هو.
+        function saveDocDateFromWidget(docId, m, which, ctx) {
+            const cont = document.getElementById(docDateWidgetId(which, docId, m, ctx));
+            if (!cont) return 'no-container';
+            const doc = getDocById(docId);
+            if (!doc) return 'no-container';
+            const field = which === 'production' ? 'productionDate' : 'expiryDate';
+            const otherField = which === 'production' ? 'expiryDate' : 'productionDate';
+            const prog = getProgress(doc, m);
+            const v = validateDocDateParts(
+                cont.querySelector('.date-day').value,
+                cont.querySelector('.date-month').value,
+                cont.querySelector('.date-year').value
+            );
+            if (v.empty) {
+                if (prog[field] === '') return 'same';
+                prog[field] = '';
+                saveDocSession();
+                scheduleDocDateRender();
+                return 'cleared';
+            }
+            if (v.incomplete) return 'incomplete';
+            if (!v.ok) {
+                cont.style.borderColor = '#dc2626';
+                showNotification(v.msg);
+                return 'invalid';
+            }
+            const other = prog[otherField];
+            if (other && ((which === 'production' && v.dateStr > other) || (which === 'expiry' && v.dateStr < other))) {
+                cont.style.borderColor = '#dc2626';
+                showNotification(which === 'production' ? 'تاريخ الإنتاج لازم يكون قبل تاريخ الانتهاء.' : 'تاريخ الانتهاء لازم يكون بعد تاريخ الإنتاج.');
+                return 'order';
+            }
+            cont.style.borderColor = '';
+            if (prog[field] === v.dateStr) return 'same';
+            prog[field] = v.dateStr;
+            saveDocSession();
+            scheduleDocDateRender();
+            return 'saved';
+        }
+        // إعادة الرسم بعد الحفظ بتتأخر 250ms عشان لو المستخدم داس على زرار (استلام مثلاً)
+        // بعد ما ساب خانة التاريخ، الضغطة توصل الأول ومتضيعش بإعادة بناء الكارت.
+        function scheduleDocDateRender() {
+            if (docDateRenderTimer) clearTimeout(docDateRenderTimer);
+            docDateRenderTimer = setTimeout(() => { docDateRenderTimer = null; renderDocAll(); }, 250);
+        }
+        function docDateFieldHtml(docId, m, which, ctx, label, savedValue) {
+            const p = splitDocDate(savedValue);
+            const wid = docDateWidgetId(which, docId, m, ctx);
+            const inp = (cls, ph, mn, mx, val) => `<input type="number" class="${cls}" placeholder="${ph}" min="${mn}" max="${mx}" inputmode="numeric" value="${escHtml(val)}" oninput="onDocDateWidgetInput('${docId}','${m}','${which}','${ctx}','${cls === 'date-year' ? 'year' : cls === 'date-month' ? 'month' : 'day'}',this)" onblur="onDocDateWidgetBlur('${docId}','${m}','${which}','${ctx}')">`;
+            return `<label style="flex:1; min-width:150px; font-size:0.85rem; font-weight:700; color:#334155;">${label}
+                <div class="custom-date-container" id="${wid}" style="margin-top:4px;">
+                    <div class="date-inputs-row">
+                        ${inp('date-day', 'يوم', 1, 31, p.d)}
+                        <span class="date-slash">/</span>
+                        ${inp('date-month', 'شهر', 1, 12, p.m)}
+                        <span class="date-slash">/</span>
+                        ${inp('date-year', 'سنة', 1900, 2100, p.y)}
+                    </div>
+                </div>
+            </label>`;
+        }
+        function toggleDocSettlement(docId, m, ctx) {
+            const doc = getDocById(docId);
+            if (!doc) return;
+            const prog = getProgress(doc, m);
+            if (!prog.settlement) {
+                if (prog.checked || prog.partialQty > 0) {
+                    if (!window.confirm('هيتلغي الاستلام المسجل للصنف ده (كامل أو جزئي) ويتحول لتسوية؟')) return;
+                }
+                prog.settlement = true;
+                prog.checked = false;
+                prog.partialQty = 0;
+                prog.partialHistory = [];
+                saveDocSession();
+                renderDocAll();
+                scrollDocCardIntoView(docId + '_' + m + '_' + (ctx || 's')); // مرة واحدة بس عند التشغيل، عشان خانة الشرح تبان
+            } else {
+                prog.settlement = false; // الملاحظة بتفضل محفوظة لو رجّع التسوية تاني
+                saveDocSession();
+                renderDocAll();
+            }
+        }
+        function onDocSettlementNote(docId, m, value) {
+            const doc = getDocById(docId);
+            if (!doc) return;
+            getProgress(doc, m).settlementNote = value || '';
+            saveDocSession(); // من غير إعادة رسم، عشان الكتابة متقطعش والتركيز ميتفقدش
+        }
+
+        // قسم الصلاحية + قسم التسوية في كارت الصنف (نفس الشكل في كارت البحث الكبير والكارت المضغوط)
+        function docExpirySectionHtml(doc, it, prog, key) {
+            const open = docOpenExpiry.has(key);
+            const info = getDocExpiryInfo(prog);
+            const rem = info.kind === 'expired' ? `منتهي من ${-info.remainingDays} يوم`
+                : (info.remainingDays != null ? `متبقي ${info.remainingDays} يوم على الانتهاء` : '');
+            return `
+                    <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <button onclick="toggleDocExpiryBox('${key}')" style="padding:8px 12px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; font-weight:bold; font-size:0.85rem; cursor:pointer;">📅 صلاحية ${open ? '▲' : '▼'}</button>
+                            ${getDocExpiryBadgeHtml(prog)}
+                        </div>
+                        ${open ? `
+                        <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+                            ${docDateFieldHtml(doc.id, it.mNumber, 'production', key.split('_').pop(), 'تاريخ الإنتاج', prog.productionDate || '')}
+                            ${docDateFieldHtml(doc.id, it.mNumber, 'expiry', key.split('_').pop(), 'تاريخ الانتهاء', prog.expiryDate || '')}
+                        </div>
+                        ${rem ? `<div style="font-size:0.85rem; color:#475569; margin-top:6px;">${rem}</div>` : ''}` : ''}
+                    </div>`;
+        }
+        function docSettlementSectionHtml(doc, it, prog, key, ctx) {
+            const on = !!prog.settlement;
+            return `
+                    <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+                        <button onclick="toggleDocSettlement('${doc.id}','${it.mNumber}','${ctx}')" style="padding:8px 12px; border-radius:8px; font-weight:bold; font-size:0.85rem; cursor:pointer; ${on ? 'background:#ffedd5; color:#9a3412; border:1px solid #fdba74;' : 'background:#f8fafc; color:#334155; border:1px solid #cbd5e1;'}">🔧 تسوية${on ? ' ✓' : ''}</button>
+                        ${on ? `<textarea onchange="onDocSettlementNote('${doc.id}','${it.mNumber}',this.value)" placeholder="اشرح التسوية... مثال: 4 على باركود و2 على باركود تاني - خطأ تحويل" style="width:100%; min-height:56px; padding:10px; margin-top:8px; font-size:0.9rem; border:1px solid #cbd5e1; border-radius:8px;">${escHtml(prog.settlementNote || '')}</textarea>` : ''}
+                    </div>`;
         }
 
         // فهرسة أعمدة الشيت بالاعتماد على نص صف العناوين نفسه (مش على رقم عمود ثابت) عشان نضمن الدقة
@@ -2951,6 +3795,8 @@
             renderDocStatus();
             renderDocPendingList();
             renderDocFullList();
+            renderDocHalfList();
+            renderDocSettleList();
             searchDocPages();
             window.scrollTo(0, y);
         }
@@ -2984,7 +3830,7 @@
             let totalItems = 0, checkedTotal = 0;
             docs.forEach(d => {
                 totalItems += d.items.length;
-                d.items.forEach(it => { if (getProgress(d, it.mNumber).checked) checkedTotal++; });
+                checkedTotal += getDocDoneCount(d); // يشمل التسوية كمحسومة (الخيار أ اللي اختاره المستخدم)
             });
             const okStyle = 'background-color: var(--success-bg); border-color: var(--success-border); color: #065f46; flex-wrap: wrap;';
             if (docs.length === 1) {
@@ -3034,18 +3880,19 @@
             if (docs.length === 0) {
                 localStorage.removeItem(DOC_SESSION_KEY);
                 docMode = 'single';
-                ['full', 'pending'].forEach(k => { docBrowse[k] = { vis: false, docId: null, q: '' }; });
+                ['full', 'pending', 'half', 'settlement'].forEach(k => { docBrowse[k] = { vis: false, docId: null, q: '', xq: '' }; });
                 docOpenPartial.clear();
+                docOpenExpiry.clear();
                 const searchInput = document.getElementById('docSearchInput');
                 if (searchInput) searchInput.value = '';
                 toggleClearBtn('docSearchInput', 'docSearchClearBtn');
                 const fileInput = document.getElementById('docExcelFile');
                 if (fileInput) fileInput.value = '';
             } else {
-                ['full', 'pending'].forEach(k => { if (docBrowse[k].docId && !getDocById(docBrowse[k].docId)) docBrowse[k].docId = null; });
+                ['full', 'pending', 'half', 'settlement'].forEach(k => { if (docBrowse[k].docId && !getDocById(docBrowse[k].docId)) docBrowse[k].docId = null; });
                 saveDocSession();
             }
-            ['docFullListContainer', 'docPendingListContainer'].forEach(id => { const c = document.getElementById(id); if (c) c.dataset.view = ''; });
+            ['docFullListContainer', 'docPendingListContainer', 'docHalfListContainer', 'docSettleListContainer'].forEach(id => { const c = document.getElementById(id); if (c) c.dataset.view = ''; });
             renderDocAll();
         }
 
@@ -3097,18 +3944,20 @@
             if (distinctDocs > 1) {
                 let need = 0, got = 0;
                 matches.forEach(m => {
+                    if (getProgress(m.doc, m.it.mNumber).settlement) return; // التسوية مش بتتحسب استلام
                     const a = parseFloat(m.it.actualQty);
                     if (!isNaN(a)) need += a;
                     got += getItemReceived(m.doc, m.it);
                 });
                 const left = Math.max(0, need - got);
-                html += `<div class="alert-banner yellow" style="flex-wrap:wrap;">🔎 الباركود ده موجود في ${distinctDocs} أذونات — المطلوب: ${need} | المستلم: ${got} | المتبقي: ${left}</div>`;
+                html += `<div class="alert-banner yellow" style="flex-wrap:wrap;">⚠️ الباركود ده موجود في ${distinctDocs} أذونات (${matches.length} صنف) — اتأكد من اسم الصنف ورقم الإذن والكمية قبل ما تعلّم الاستلام. المطلوب: ${need} | المستلم: ${got} | المتبقي: ${left}</div>`;
             }
             matches.forEach(m => { html += renderDocItemBox(m.doc, m.it, 's'); });
             resultsDiv.innerHTML = html;
         }
 
         function getDocItemStatus(it, prog) {
+            if (prog.settlement) return 'settlement';
             const actualQtyNum = parseFloat(it.actualQty);
             const isOver = !isNaN(actualQtyNum) && prog.partialQty > actualQtyNum;
             if (isOver) return 'over';
@@ -3128,6 +3977,8 @@
                 ? prog.partialHistory.join(' + ') + ' = ' + prog.partialQty : '';
             const overWarningHtml = status === 'over'
                 ? `<div class="alert-banner orange" style="margin-top:8px;">⚠️ الكمية المسجلة (${prog.partialQty}) أكبر من الكمية الفعلية بالإذن (${qtyText})! يُرجى المراجعة.</div>` : '';
+            const checkBtnLabel = prog.settlement ? '🔧 الصنف ده تسوية' : (status === 'checked' ? '✓ تم استلام الكمية كاملة' : '✓ استلمنا الكمية كاملة');
+            const settleDis = prog.settlement ? 'disabled' : '';
             return `
                     <div class="${boxClass}" style="margin-top: 10px;" id="docItemBox_${uid}">
                         <div style="margin-bottom:8px;">${docBadgeHtml(doc)}</div>
@@ -3138,8 +3989,8 @@
                         ${overWarningHtml}
 
                         <div style="margin-top:12px; padding-top:12px; border-top:1px dashed #cbd5e1;">
-                            <button onclick="toggleDocChecked('${doc.id}','${m}')" style="width:100%; padding:12px; border-radius:8px; border:none; font-weight:bold; font-size:0.95rem; cursor:pointer; ${status === 'checked' ? 'background-color: var(--success); color:white;' : 'background-color:#e2e8f0; color:#334155;'}">
-                                ${status === 'checked' ? '✓ تم استلام الكمية كاملة' : '✓ استلمنا الكمية كاملة'}
+                            <button onclick="toggleDocChecked('${doc.id}','${m}','${ctx}')" ${settleDis} style="width:100%; padding:12px; border-radius:8px; border:none; font-weight:bold; font-size:0.95rem; cursor:pointer; ${status === 'checked' ? 'background-color: var(--success); color:white;' : 'background-color:#e2e8f0; color:#334155;'}">
+                                ${checkBtnLabel}
                             </button>
                         </div>
 
@@ -3149,19 +4000,25 @@
                                 الكمية المسجلة لحد دلوقتي: <b>${historyText}</b>
                             </div>
                             <div style="display:flex; gap:8px;">
-                                <input type="number" id="docPartialInput_${uid}" placeholder="اكتب العدد اللي لقيته" style="flex:1; padding:10px; font-size:0.95rem;">
-                                <button onclick="addDocPartialQty('${doc.id}','${m}','${ctx}')" style="background-color: var(--dark-header); color:white; border:none; border-radius:8px; padding:0 16px; font-weight:bold; white-space:nowrap;">إضافة</button>
+                                <input type="number" id="docPartialInput_${uid}" placeholder="اكتب العدد اللي لقيته" ${settleDis} style="flex:1; padding:10px; font-size:0.95rem;">
+                                <button onclick="addDocPartialQty('${doc.id}','${m}','${ctx}')" ${settleDis} style="background-color: var(--dark-header); color:white; border:none; border-radius:8px; padding:0 16px; font-weight:bold; white-space:nowrap;">إضافة</button>
                                 ${prog.partialHistory && prog.partialHistory.length > 0 ? `<button onclick="resetDocPartialQty('${doc.id}','${m}')" style="background-color:#f1f5f9; color:#334155; border:1px solid #cbd5e1; border-radius:8px; padding:0 14px; font-weight:bold; white-space:nowrap;">تعديل</button>` : ''}
                             </div>
                         </div>
+                        ${docExpirySectionHtml(doc, it, prog, uid)}
+                        ${docSettlementSectionHtml(doc, it, prog, uid, ctx)}
                     </div>
                 `;
         }
 
-        function toggleDocChecked(docId, m) {
+        function toggleDocChecked(docId, m, ctx) {
             const doc = getDocById(docId);
             if (!doc) return;
             const prog = getProgress(doc, m);
+            if (prog.settlement) { showNotification('الصنف ده متعلم تسوية — الغي التسوية الأول عشان تسجّل استلام.'); return; }
+            const it = doc.items.find(x => x.mNumber === m);
+            // التأكيد بس عند التعليم (مش عند إلغاء العلامة)، وفي وضع عدة أذونات بس لو فيه تكرار
+            if (!prog.checked && it && !confirmDocDuplicate(doc, it, ctx, 'استلام')) return;
             prog.checked = !prog.checked;
             saveDocSession();
             renderDocAll();
@@ -3178,7 +4035,9 @@
                 return;
             }
             const prog = getProgress(doc, m);
+            if (prog.settlement) { showNotification('الصنف ده متعلم تسوية — الغي التسوية الأول عشان تسجّل استلام.'); return; }
             const it = doc.items.find(x => x.mNumber === m);
+            if (it && !confirmDocDuplicate(doc, it, ctx, 'استلام جزئي')) return;
             const actualQtyNum = it ? parseFloat(it.actualQty) : NaN;
             const newTotal = (prog.partialQty || 0) + val;
             if (it && !isNaN(actualQtyNum) && newTotal > actualQtyNum) {
@@ -3216,10 +4075,13 @@
         // --- شاشتين التصفح: "كل الأصناف" و"الأصناف الناقصة" - نفس الفكرة: اختيار الإذن ← أصناف الإذن + بحث بالاسم ---
         const DOC_BROWSERS = {
             full:    { cid: 'docFullListContainer',    bid: 'docFullListToggleBtn', ctx: 'f', pick: '📄 اختار الإذن اللي عايز تشوف أصنافه:' },
-            pending: { cid: 'docPendingListContainer', bid: 'docPendingToggleBtn',  ctx: 'q', pick: '📋 اختار الإذن اللي عايز تراجع نواقصه:' }
+            pending: { cid: 'docPendingListContainer', bid: 'docPendingToggleBtn',  ctx: 'q', pick: '📋 اختار الإذن اللي عايز تراجع نواقصه:' },
+            half:    { cid: 'docHalfListContainer',    bid: 'docHalfListToggleBtn', ctx: 'h', pick: '⏳ اختار الإذن اللي عايز تشوف أصناف نصف المدة فيه:' },
+            settlement: { cid: 'docSettleListContainer', bid: 'docSettleListToggleBtn', ctx: 't', pick: '🔧 اختار الإذن اللي عايز تشوف أصناف التسوية فيه:' }
         };
 
         function getDocStatusBadge(it, prog, status) {
+            if (prog.settlement) return { text: '🔧 تسوية', color: '#9a3412', bg: '#ffedd5' };
             if (status === 'over') return { text: '⚠️ تجاوز', color: '#d97706', bg: '#fffbeb' };
             if (status === 'checked') return { text: '✅ مكتمل', color: '#065f46', bg: '#ecfdf5' };
             const a = parseFloat(it.actualQty);
@@ -3236,13 +4098,14 @@
 
         function getDocDoneCount(doc) {
             let n = 0;
-            doc.items.forEach(it => { if (getProgress(doc, it.mNumber).checked) n++; });
+            doc.items.forEach(it => { const p = getProgress(doc, it.mNumber); if (p.checked || p.settlement) n++; });
             return n;
         }
 
         // الصنف "محتاج مراجعة": تجاوز، أو ناقص (مش مكتمل وكميته الجزئية أقل من الفعلية)
         function getDocItemPendingKind(doc, it) {
             const prog = getProgress(doc, it.mNumber);
+            if (prog.settlement) return null;
             const status = getDocItemStatus(it, prog);
             if (status === 'over') return 'over';
             if (status === 'checked') return null;
@@ -3278,7 +4141,7 @@
         function toggleDocBrowser(kind) {
             const st = docBrowse[kind];
             st.vis = !st.vis;
-            if (st.vis) { st.q = ''; if (docs.length > 1) st.docId = null; }
+            if (st.vis) { st.q = ''; st.xq = ''; if (docs.length > 1) st.docId = null; }
             const c = document.getElementById(DOC_BROWSERS[kind].cid);
             if (c) c.dataset.view = '';
             renderDocBrowser(kind);
@@ -3286,10 +4149,13 @@
         }
         function toggleDocFullList() { toggleDocBrowser('full'); }
         function toggleDocPendingList() { toggleDocBrowser('pending'); }
+        function toggleDocHalfList() { toggleDocBrowser('half'); }
+        function toggleDocSettleList() { toggleDocBrowser('settlement'); }
 
         function openDocBrowserDoc(kind, docId) {
             docBrowse[kind].docId = docId;
             docBrowse[kind].q = '';
+            docBrowse[kind].xq = '';
             renderDocBrowser(kind);
             scrollToDocContainer(kind);
         }
@@ -3319,6 +4185,47 @@
             renderDocBrowserItems(kind);
         }
 
+        // --- بحث بالاسم في كل الأذونات (قائمة "كل الأصناف" في وضع عدة أذونات بس) ---
+        // مربع فوق كروت الأذونات، والنتايج فوق الكروت من غير ما تغيّر الإذن المفتوح (مفيش إذن
+        // مفتوح أصلاً في الشاشة دي). الكتابة هنا مبتعملش إعادة رسم للقايمة كلها، عشان التركيز ميتفقدش.
+        function getDocCrossMatches(q) {
+            const norm = normalizeNameSearch(q || '');
+            if (norm.length < 2) return null; // أقل من حرفين: مفيش بحث
+            const tokens = norm.split(' ').filter(Boolean);
+            if (tokens.length === 0) return null;
+            const out = [];
+            docs.forEach(d => {
+                d.items.forEach(it => {
+                    const hay = normalizeNameSearch(it.itemName || '');
+                    if (tokens.every(t => hay.includes(t))) out.push({ doc: d, it });
+                });
+            });
+            out.sort((a, b) => {
+                const ao = isItemOpen(a.doc, a.it) ? 0 : 1, bo = isItemOpen(b.doc, b.it) ? 0 : 1;
+                if (ao !== bo) return ao - bo;
+                const dn = String(a.doc.docNo || '').localeCompare(String(b.doc.docNo || ''), 'ar', { numeric: true });
+                if (dn !== 0) return dn;
+                return parseInt(a.it.mNumber, 10) - parseInt(b.it.mNumber, 10);
+            });
+            return out;
+        }
+        function renderDocCrossResults() {
+            const box = document.getElementById('docCrossResults');
+            if (!box) return;
+            const matches = getDocCrossMatches(docBrowse.full.xq);
+            if (matches === null) { box.innerHTML = ''; return; }
+            let html = `<div style="font-size:0.95rem; font-weight:800; color:var(--dark-header); margin:10px 0 8px;">🔍 نتائج البحث في كل الأذون (${matches.length})</div>`;
+            if (matches.length === 0) html += `<div class="alert-banner red">مفيش صنف بالاسم ده في أي إذن.</div>`;
+            matches.forEach(({ doc, it }) => { html += renderDocCompactCard(doc, it, 'f', { showDoc: true }); });
+            box.innerHTML = html;
+        }
+        function onDocCrossSearch() {
+            const input = document.getElementById('docCrossSearch');
+            docBrowse.full.xq = input ? input.value : '';
+            renderDocCrossResults();
+            toggleClearBtn('docCrossSearch', 'docCrossClear');
+        }
+
         function toggleDocPartialBox(key) {
             if (docOpenPartial.has(key)) docOpenPartial.delete(key); else docOpenPartial.add(key);
             renderDocAll();
@@ -3327,7 +4234,7 @@
             }
         }
 
-        function renderDocCompactCard(doc, it, ctx) {
+        function renderDocCompactCard(doc, it, ctx, opts) {
             const m = it.mNumber;
             const key = doc.id + '_' + m + '_' + ctx;
             const prog = getProgress(doc, m);
@@ -3336,29 +4243,34 @@
             const qtyText = (it.actualQty !== '' && it.actualQty !== undefined && it.actualQty !== null) ? it.actualQty : '-';
             const isChecked = status === 'checked';
             const open = docOpenPartial.has(key);
+            const checkBtnLabel = prog.settlement ? '🔧 تسوية' : (isChecked ? '✓ تم استلام الكمية كاملة' : '✓ استلام كامل');
+            const settleDis = prog.settlement ? 'disabled' : '';
             const hist = prog.partialHistory && prog.partialHistory.length > 0 ? prog.partialHistory.join(' + ') + ' = ' + prog.partialQty : '';
             const border = status === 'over' ? '#fde68a' : '#e2e8f0';
             return `
-                <div style="padding:12px; border:1px solid ${border}; border-radius:10px; margin-bottom:8px; background:#fff;">
+                <div id="docCompactCard_${key}" style="padding:12px; border:1px solid ${border}; border-radius:10px; margin-bottom:8px; background:#fff;">
                     <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
                         <div style="flex:1; min-width:0;">
                             <div style="font-size:0.95rem; font-weight:700; color:var(--dark-header);">${m}. ${escHtml(it.itemName) || '(اسم غير متوفر)'}</div>
                             <div style="font-size:0.8rem; color:#64748b; margin-top:4px; direction:ltr; text-align:right;">الباركود: ${escHtml(it.barcode) || 'غير محدد'}</div>
                             <div style="font-size:0.8rem; color:#64748b; margin-top:2px;">الكمية الفعلية: ${qtyText}</div>
+                            ${opts && opts.showDoc ? `<div style="font-size:0.85rem; margin-top:4px;"><span style="font-weight:800; color:#0369a1;">📄 إذن رقم: ${escHtml(doc.docNo || 'غير محدد')}</span> <span style="color:#475569;">— المطلوب: ${qtyText} | المستلم: ${getItemReceived(doc, it)} | المتبقي: ${(() => { const a = parseFloat(it.actualQty); return isNaN(a) ? '-' : Math.max(0, a - getItemReceived(doc, it)); })()}</span></div>` : ''}
                             ${hist ? `<div style="font-size:0.8rem; color:#0369a1; margin-top:2px;">المسجل: <b>${hist}</b></div>` : ''}
                         </div>
                         <div style="flex-shrink:0; font-size:0.8rem; font-weight:700; padding:6px 10px; border-radius:20px; white-space:nowrap; color:${badge.color}; background-color:${badge.bg};">${badge.text}</div>
                     </div>
                     <div style="display:flex; gap:8px; margin-top:10px;">
-                        <button onclick="toggleDocChecked('${doc.id}','${m}')" style="flex:1; padding:10px; border-radius:8px; border:none; font-weight:bold; font-size:0.85rem; cursor:pointer; ${isChecked ? 'background-color: var(--success); color:white;' : 'background-color:#e2e8f0; color:#334155;'}">${isChecked ? '✓ تم استلام الكمية كاملة' : '✓ استلام كامل'}</button>
-                        <button onclick="toggleDocPartialBox('${key}')" style="flex:1; padding:10px; border-radius:8px; border:1px solid #cbd5e1; font-weight:bold; font-size:0.85rem; cursor:pointer; background:${open ? '#e0f2fe' : '#f8fafc'}; color:#0369a1;">${open ? '▲ إخفاء الجزئي' : '➕ جزئي'}</button>
+                        <button onclick="toggleDocChecked('${doc.id}','${m}','${ctx}')" ${settleDis} style="flex:1; padding:10px; border-radius:8px; border:none; font-weight:bold; font-size:0.85rem; cursor:pointer; ${isChecked ? 'background-color: var(--success); color:white;' : 'background-color:#e2e8f0; color:#334155;'}">${checkBtnLabel}</button>
+                        <button onclick="toggleDocPartialBox('${key}')" ${settleDis} style="flex:1; padding:10px; border-radius:8px; border:1px solid #cbd5e1; font-weight:bold; font-size:0.85rem; cursor:pointer; background:${open ? '#e0f2fe' : '#f8fafc'}; color:#0369a1;">${open ? '▲ إخفاء الجزئي' : '➕ جزئي'}</button>
                     </div>
-                    ${open ? `
+                    ${open && !prog.settlement ? `
                     <div style="display:flex; gap:8px; margin-top:8px;">
                         <input type="number" id="docPartialInput_${key}" placeholder="اكتب العدد اللي لقيته" style="flex:1; padding:10px; font-size:0.95rem;">
                         <button onclick="addDocPartialQty('${doc.id}','${m}','${ctx}')" style="background-color: var(--dark-header); color:white; border:none; border-radius:8px; padding:0 16px; font-weight:bold; white-space:nowrap;">إضافة</button>
                         ${hist ? `<button onclick="resetDocPartialQty('${doc.id}','${m}')" style="background-color:#f1f5f9; color:#334155; border:1px solid #cbd5e1; border-radius:8px; padding:0 14px; font-weight:bold; white-space:nowrap;">تعديل</button>` : ''}
                     </div>` : ''}
+                    ${docExpirySectionHtml(doc, it, prog, key)}
+                    ${docSettlementSectionHtml(doc, it, prog, key, ctx)}
                 </div>`;
         }
 
@@ -3370,11 +4282,19 @@
             if (!doc || !listEl) return;
             const ctx = DOC_BROWSERS[kind].ctx;
             const sorted = [...doc.items].sort((a, b) => parseInt(a.mNumber, 10) - parseInt(b.mNumber, 10));
-            const base = kind === 'pending' ? sorted.filter(it => getDocItemPendingKind(doc, it)) : sorted;
+            const base = kind === 'pending' ? sorted.filter(it => getDocItemPendingKind(doc, it))
+                : kind === 'half' ? sorted.filter(it => { const k = getDocExpiryInfo(getProgress(doc, it.mNumber)).kind; return k === 'half' || k === 'expired'; })
+                : kind === 'settlement' ? sorted.filter(it => getProgress(doc, it.mNumber).settlement)
+                : sorted;
             if (sumEl) {
                 if (kind === 'pending') {
                     const c = getDocPendingCounts(doc);
                     sumEl.innerText = `${c.pending} ناقص${c.over ? ` — ${c.over} تجاوز` : ''} من ${doc.items.length} صنف`;
+                } else if (kind === 'half') {
+                    const c = getDocHalfCounts(doc);
+                    sumEl.innerText = `⏳ ${c.half} نصف مدة${c.expired ? ` — ⛔ ${c.expired} منتهي` : ''} من ${doc.items.length} صنف`;
+                } else if (kind === 'settlement') {
+                    sumEl.innerText = `🔧 ${getDocSettlementCount(doc)} صنف تسوية من ${doc.items.length} صنف`;
                 } else {
                     sumEl.innerText = `${doc.items.length} صنف — تم استلام ${getDocDoneCount(doc)} بالكامل`;
                 }
@@ -3388,7 +4308,9 @@
             if (tokens.length > 0) html += `<div style="font-size:0.85rem; color:#64748b; margin-bottom:8px;">${shown.length} من ${base.length} صنف</div>`;
             if (shown.length === 0) {
                 html += tokens.length > 0
-                    ? `<div class="alert-banner red">مفيش صنف بالاسم ده${kind === 'pending' ? ' في النواقص' : ' في الإذن'}.</div>`
+                    ? `<div class="alert-banner red">مفيش صنف بالاسم ده${kind === 'pending' ? ' في النواقص' : kind === 'half' ? ' في أصناف نصف المدة' : kind === 'settlement' ? ' في أصناف التسوية' : ' في الإذن'}.</div>`
+                    : kind === 'half' ? `<div class="alert-banner green" style="background-color: var(--success-bg); border-color: var(--success-border); color: #065f46;">مفيش أصناف نصف مدة أو منتهية في الإذن ده.</div>`
+                    : kind === 'settlement' ? `<div class="alert-banner green" style="background-color: var(--success-bg); border-color: var(--success-border); color: #065f46;">مفيش أصناف تسوية في الإذن ده.</div>`
                     : `<div class="alert-banner green" style="background-color: var(--success-bg); border-color: var(--success-border); color: #065f46;">🎉 الإذن ده كل أصنافه مكتملة ومفيش أي تجاوز!</div>`;
             }
             shown.forEach(it => { html += renderDocCompactCard(doc, it, ctx); });
@@ -3407,8 +4329,8 @@
                 return;
             }
             if (btn) btn.style.display = 'block';
-            const label = kind === 'pending' ? 'الأصناف الناقصة والمتجاوزة' : (docs.length > 1 ? 'كل الأصناف (بالأذونات)' : 'كل أصناف الإذن بالترتيب');
-            const icon = kind === 'pending' ? '📋' : '📄';
+            const label = kind === 'pending' ? 'الأصناف الناقصة والمتجاوزة' : kind === 'half' ? 'أصناف نصف المدة' : kind === 'settlement' ? 'أصناف التسوية' : (docs.length > 1 ? 'كل الأصناف (بالأذونات)' : 'كل أصناف الإذن بالترتيب');
+            const icon = kind === 'pending' ? '📋' : kind === 'half' ? '⏳' : kind === 'settlement' ? '🔧' : '📄';
             if (!st.vis) {
                 container.style.display = 'none'; container.innerHTML = ''; container.dataset.view = '';
                 if (btn) btn.innerText = `${icon} عرض ${label}`;
@@ -3428,7 +4350,15 @@
             container.dataset.view = viewKey;
 
             if (!st.docId) {
-                let html = `<div class="steps-box" style="margin-top:0; margin-bottom:12px;"><h4>${cfg.pick}</h4></div>`;
+                let html = '';
+                if (kind === 'full' && docs.length > 1) {
+                    html += `<div class="search-with-clear" style="margin-bottom:4px;">
+                        <input type="text" id="docCrossSearch" placeholder="🔍 بحث بالاسم في كل الأذون..." value="${escHtml(st.xq || '')}" oninput="onDocCrossSearch()">
+                        <button type="button" id="docCrossClear" class="search-clear-btn" onclick="clearSearchInput('docCrossSearch','docCrossClear', () => onDocCrossSearch())">✕</button>
+                    </div>
+                    <div id="docCrossResults"></div>`;
+                }
+                html += `<div class="steps-box" style="margin-top:0; margin-bottom:12px;"><h4>${cfg.pick}</h4></div>`;
                 docs.forEach(d => {
                     const total = d.items.length;
                     const done = getDocDoneCount(d);
@@ -3439,6 +4369,16 @@
                         side = (c.pending === 0 && c.over === 0)
                             ? `<span style="font-size:0.8rem; font-weight:800; padding:4px 10px; border-radius:20px; background:#ecfdf5; color:#065f46;">✅ مكتمل</span>`
                             : `<span style="display:flex; gap:6px;">${c.pending ? `<span style="font-size:0.8rem; font-weight:800; padding:4px 10px; border-radius:20px; background:#fef9c3; color:#854d0e;">⏳ ${c.pending} ناقص</span>` : ''}${c.over ? `<span style="font-size:0.8rem; font-weight:800; padding:4px 10px; border-radius:20px; background:#fffbeb; color:#d97706;">⚠️ ${c.over} تجاوز</span>` : ''}</span>`;
+                    } else if (kind === 'half') {
+                        const c = getDocHalfCounts(d);
+                        side = (c.half === 0 && c.expired === 0)
+                            ? `<span style="font-size:0.8rem; font-weight:800; padding:4px 10px; border-radius:20px; background:#ecfdf5; color:#065f46;">✅ مفيش نصف مدة</span>`
+                            : `<span style="display:flex; gap:6px;">${c.half ? `<span style="font-size:0.8rem; font-weight:800; padding:4px 10px; border-radius:20px; background:#fffbeb; color:#b45309;">⏳ ${c.half} نصف مدة</span>` : ''}${c.expired ? `<span style="font-size:0.8rem; font-weight:800; padding:4px 10px; border-radius:20px; background:#fef2f2; color:#b91c1c;">⛔ ${c.expired} منتهي</span>` : ''}</span>`;
+                    } else if (kind === 'settlement') {
+                        const n = getDocSettlementCount(d);
+                        side = n === 0
+                            ? `<span style="font-size:0.8rem; font-weight:800; padding:4px 10px; border-radius:20px; background:#f1f5f9; color:#64748b;">مفيش تسوية</span>`
+                            : `<span style="font-size:0.8rem; font-weight:800; padding:4px 10px; border-radius:20px; background:#ffedd5; color:#9a3412;">🔧 ${n} تسوية</span>`;
                     } else {
                         side = `<span class="arrow-left">&#10094;</span>`;
                     }
@@ -3454,6 +4394,7 @@
                         </button>`;
                 });
                 container.innerHTML = html;
+                if (kind === 'full' && docs.length > 1) { toggleClearBtn('docCrossSearch', 'docCrossClear'); renderDocCrossResults(); }
             } else {
                 const doc = getDocById(st.docId);
                 // شريط ثابت فوق (تحت الهيدر مباشرة) فيه زرار الرجوع ورقم الإذن ومربع البحث، يفضل ظاهر وإنت بتنزل
@@ -3477,6 +4418,8 @@
 
         function renderDocPendingList() { renderDocBrowser('pending'); }
         function renderDocFullList() { renderDocBrowser('full'); }
+        function renderDocHalfList() { renderDocBrowser('half'); }
+        function renderDocSettleList() { renderDocBrowser('settlement'); }
 
         // استرجاع الأذونات المحفوظة بمجرد فتح التطبيق
         window.addEventListener('DOMContentLoaded', function() {
